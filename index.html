@@ -113,7 +113,7 @@
           <button onclick="saveClinicStatus()">حفظ حالة العيادة</button>
         </div>
 
-        <h3 style="margin:18px 0 10px">قائمة الحجوزات</h3>
+        <h3 style="margin:18px 0 10px">قائمة الحجوزات (مرتبة حسب الدور)</h3>
         <div id="doctorBookingsList"></div>
       </div>
     </section>
@@ -261,7 +261,17 @@
       try {
         const rows = await sbRpc("track_my_bookings", { p_patient_phone:phone });
         if (!Array.isArray(rows) || !rows.length) { box.innerHTML = `<div class="meta">لا توجد حجوزات مسجلة بهذا الرقم.</div>`; return; }
-        box.innerHTML = rows.map(r => `<div class="booking-item"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(r.doctor_name||"طبيب")}</strong>${statusBadge(r.status)}</div><div class="meta">📅 ${esc(r.appointment_date)} — ${esc(r.appointment_time||"")}</div><div class="meta">👥 عدد المؤكدين قبلك: <strong>${r.queue_ahead ?? 0}</strong></div></div>`).join("");
+        box.innerHTML = rows.map(r => `
+          <div class="booking-item">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${esc(r.doctor_name||"طبيب")}</strong>
+              ${statusBadge(r.status)}
+            </div>
+            <div class="meta">🎫 رقم الدور: <strong>#${r.queue_number ?? "-"}</strong></div>
+            <div class="meta">📅 ${esc(r.appointment_date)} — ${esc(r.appointment_time||"")}</div>
+            <div class="meta">👥 عدد المؤكدين قبلك: <strong>${r.queue_ahead ?? 0}</strong></div>
+          </div>
+        `).join("");
       } catch (err) { showMsg(err.message || "تعذر تتبع الموعد", true); }
     }
 
@@ -323,7 +333,21 @@
     function renderDoctorBookings(rows) {
       const box = document.getElementById("doctorBookingsList");
       if (!rows.length) { box.innerHTML = `<div class="meta">لا توجد حجوزات حالياً.</div>`; return; }
-      box.innerHTML = rows.map(b => `<div class="booking-item"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(b.patient_name)}</strong>${statusBadge(b.status)}</div><div class="meta">📞 ${esc(b.patient_phone)} | 📅 ${esc(b.appointment_date)} (${esc(b.appointment_time||"")})</div>${b.notes ? `<div class="meta">📝 ${esc(b.notes)}</div>` : ""}<div class="row-actions"><button class="ok" onclick="updateStatus(${b.id},'confirmed')">تأكيد</button><button class="warn" onclick="updateStatus(${b.id},'cancelled')">إلغاء</button><button class="danger" onclick="deleteBooking(${b.id})">حذف</button></div></div>`).join("");
+      box.innerHTML = rows.map(b => `
+        <div class="booking-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>🎫 الدور #${b.queue_number ?? "-"} — ${esc(b.patient_name)}</strong>
+            ${statusBadge(b.status)}
+          </div>
+          <div class="meta">📞 ${esc(b.patient_phone)} | 📅 ${esc(b.appointment_date)} (${esc(b.appointment_time||"")})</div>
+          ${b.notes ? `<div class="meta">📝 ${esc(b.notes)}</div>` : ""}
+          <div class="row-actions">
+            <button class="ok" onclick="updateStatus(${b.id},'confirmed')">تأكيد</button>
+            <button class="warn" onclick="updateStatus(${b.id},'cancelled')">إلغاء</button>
+            <button class="danger" onclick="deleteBooking(${b.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     async function updateStatus(bookingId, status) {
