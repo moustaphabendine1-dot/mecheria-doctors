@@ -32,13 +32,12 @@
     header {
       background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
       color: #fff;
-      padding: 24px 16px 18px;
+      padding: 24px 16px;
       text-align: center;
       box-shadow: 0 4px 14px rgba(15, 118, 110, 0.22);
     }
     header h1 { margin: 0; font-size: 1.55rem; }
     header p { margin: 6px 0 0; color: var(--primary-light); font-size: 0.95rem; }
-
     .tabs {
       display: flex;
       justify-content: center;
@@ -49,23 +48,20 @@
     .tab-btn {
       background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 9px 18px;
       border-radius: 999px;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
     }
     .tab-btn.active {
       background: #fff;
       color: var(--primary-dark);
       border-color: #fff;
     }
-
     .container { max-width: 920px; margin: 18px auto 40px; padding: 0 14px; }
     .hidden { display: none !important; }
-
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -74,429 +70,144 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       border: 1px solid var(--border);
     }
-    .card h2, .card h3 { margin: 0 0 12px; font-size: 1.15rem; }
-
-    .search-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .search-grid { grid-template-columns: 1.6fr 1fr; }
-    }
-
-    input, select, textarea, button {
-      font-family: inherit;
-      font-size: 0.96rem;
-    }
-    .field {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-      transition: 0.15s;
-    }
-    .field:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
-    }
-
-    .doctors-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 640px) {
-      .doctors-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .doctor-card {
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      background: #fcfdfd;
+      padding: 16px;
+      background: #fff;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .doc-head { display: flex; align-items: center; gap: 12px; }
-    .doc-avatar {
-      width: 48px; height: 48px; border-radius: 12px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      display: grid; place-items: center;
-      font-size: 1.35rem; font-weight: bold; flex-shrink: 0;
-    }
-    .doc-name { font-weight: 700; font-size: 1.03rem; margin: 0; }
-    .doc-spec { color: var(--primary); font-size: 0.88rem; font-weight: 600; }
-    .doc-meta { font-size: 0.86rem; color: var(--muted); display: grid; gap: 3px; }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
-    .btn-ok { background: var(--ok-bg); color: var(--ok); }
-    .btn-warn { background: var(--warn-bg); color: var(--warn); }
-    .btn-danger { background: var(--danger-bg); color: var(--danger); }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .form-grid { grid-template-columns: 1fr 1fr; }
-      .full { grid-column: 1 / -1; }
-    }
-    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
-
-    .toast {
-      margin-top: 10px;
+    .doctor-card h3 { margin: 0; font-size: 1.1rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%;
       padding: 10px 12px;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--ok-bg);
-      color: var(--ok);
-      font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
     }
-
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.ok { background: var(--ok); }
+    button.warn { background: var(--warn); }
+    button.danger { background: var(--danger); }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
     }
-    .badge-pending { background: var(--warn-bg); color: var(--warn); }
-    .badge-confirmed { background: var(--ok-bg); color: var(--ok); }
-    .badge-cancelled { background: var(--danger-bg); color: var(--danger); }
-
+    .badge.pending { background: var(--warn-bg); color: var(--warn); }
+    .badge.confirmed { background: var(--ok-bg); color: var(--ok); }
+    .badge.cancelled { background: var(--danger-bg); color: var(--danger); }
     .booking-item {
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      margin-top: 10px;
+      margin-bottom: 10px;
       background: #f8fafc;
-      display: grid;
-      gap: 6px;
     }
-    .booking-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .msg {
+      padding: 10px 14px;
+      border-radius: 10px;
       margin-bottom: 12px;
+      font-weight: 600;
     }
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
+    .msg.ok { background: var(--ok-bg); color: var(--ok); }
+    .msg.err { background: var(--danger-bg); color: var(--danger); }
+    .map-link {
+      display: inline-block;
+      color: var(--primary-dark);
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.9rem;
     }
-    .stat-num { font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); }
-    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>🩺 مواعيد أطباء المشرية</h1>
+    <h1>مواعيد أطباء المشرية</h1>
     <p>ابحث عن طبيبك واحجز موعدك بسهولة وسرعة — ولاية النعامة</p>
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabPatient" onclick="switchTab('patient')">واجهة المريض</button>
-      <button type="button" class="tab-btn" id="tabDoctor" onclick="switchTab('doctor')">لوحة الطبيب / الإدارة</button>
+      <button class="tab-btn active" id="tabPatient" onclick="switchTab('patient')">واجهة المريض</button>
+      <button class="tab-btn" id="tabDoctor" onclick="switchTab('doctor')">لوحة الطبيب / الإدارة</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- واجهة المريض -->
+    <div id="globalMsg" class="msg hidden"></div>
+
     <section id="patientView">
       <div class="card">
-        <h3>ابحث عن طبيب أو تخصص</h3>
-        <div class="search-grid">
-          <input type="text" id="searchInput" class="field" placeholder="ابحث باسم الطبيب، التخصص، أو الحي..." />
-          <select id="specialtyFilter" class="field">
-            <option value="all">كل التخصصات</option>
-            <option value="طب عام">طب عام</option>
-            <option value="طب الأطفال">طب الأطفال</option>
-            <option value="أمراض القلب">أمراض القلب</option>
-            <option value="طب الأسنان">طب الأسنان</option>
-            <option value="طب النساء والتوليد">طب النساء والتوليد</option>
+        <h2 style="margin-top:0">ابحث عن طبيب أو تخصص</h2>
+        <div class="grid">
+          <input id="searchInput" type="text" placeholder="ابحث باسم الطبيب، التخصص، أو الحي..." oninput="renderDoctors()" />
+          <select id="specialtyFilter" onchange="renderDoctors()">
+            <option value="">كل التخصصات</option>
           </select>
         </div>
       </div>
 
       <div class="card">
-        <h3>الأطباء المتاحون (<span id="doctorsCount">0</span>)</h3>
-        <div id="doctorsList" class="doctors-grid"></div>
+        <h2 style="margin-top:0">الأطباء المتاحون (<span id="doctorsCount">0</span>)</h2>
+        <div id="doctorsList" class="grid"></div>
       </div>
 
-      <div class="card" id="bookingCard">
-        <h3>احجز موعدك الآن</h3>
-        <form id="bookingForm" class="form-grid">
-          <div class="full">
-            <label for="doctorSelect">اختر الطبيب</label>
-            <select id="doctorSelect" class="field" required></select>
-          </div>
-          <div>
-            <label for="patientName">الاسم الكامل للمريض</label>
-            <input type="text" id="patientName" class="field" placeholder="مثال: أحمد بن علي" required />
-          </div>
-          <div>
-            <label for="patientPhone">رقم الهاتف</label>
-            <input type="tel" id="patientPhone" class="field" placeholder="05 / 06 / 07 ..." required />
-          </div>
-          <div>
-            <label for="appointmentDate">التاريخ</label>
-            <input type="date" id="appointmentDate" class="field" required />
-          </div>
-          <div>
-            <label for="appointmentTime">الفترة المفضلة</label>
-            <select id="appointmentTime" class="field" required>
-              <option value="09:00">09:00 صباحاً</option>
-              <option value="10:30">10:30 صباحاً</option>
-              <option value="12:00">12:00 ظهراً</option>
-              <option value="14:00">14:00 مساءً</option>
-              <option value="15:30">15:30 مساءً</option>
-            </select>
-          </div>
-          <div class="full">
-            <label for="notes">ملاحظة بسيطة (اختياري)</label>
-            <input type="text" id="notes" class="field" placeholder="مثال: فحص أولي أو متابعة" />
-          </div>
-          <div class="full">
-            <button type="submit" class="btn btn-primary">تأكيد طلب الحجز</button>
-          </div>
-        </form>
-        <div id="statusMsg" class="toast hidden"></div>
+      <div class="card">
+        <h2 style="margin-top:0">متابعة موعدي</h2>
+        <div class="grid">
+          <input id="trackPhone" type="tel" placeholder="أدخل رقم الهاتف الذي حجزت به..." />
+          <button onclick="trackBookings()">تحقق من حالة الموعد</button>
+        </div>
+        <div id="trackedResults" style="margin-top:14px"></div>
       </div>
     </section>
 
-    <!-- لوحة الطبيب -->
     <section id="doctorView" class="hidden">
-      <div class="card">
-        <h3>ملخص المواعيد</h3>
-        <div class="stats">
-          <div class="stat-box">
-            <div class="stat-num" id="statTotal">0</div>
-            <div class="stat-lbl">الإجمالي</div>
+      <div class="card" id="doctorLoginCard">
+        <h2 style="margin-top:0">دخول لوحة الطبيب 🔒</h2>
+        <div class="grid">
+          <div>
+            <label for="loginDoctorSelect">اختر الطبيب</label>
+            <select id="loginDoctorSelect"></select>
           </div>
-          <div class="stat-box">
-            <div class="stat-num" id="statPending" style="color:var(--warn)">0</div>
-            <div class="stat-lbl">قيد الانتظار</div>
+          <div>
+            <label for="loginPin">رمز PIN الخاص بالطبيب</label>
+            <input id="loginPin" type="password" inputmode="numeric" placeholder="مثال: 1111" />
           </div>
-          <div class="stat-box">
-            <div class="stat-num" id="statConfirmed" style="color:var(--ok)">0</div>
-            <div class="stat-lbl">مؤكدة</div>
-          </div>
-        </div>
-        <select id="statusFilter" class="field" onchange="renderBookings()">
-          <option value="all">عرض كل الحالات</option>
-          <option value="pending">قيد الانتظار فقط</option>
-          <option value="confirmed">المؤكدة فقط</option>
-          <option value="cancelled">الملغاة فقط</option>
-        </select>
-      </div>
-
-      <div class="card">
-        <h3>قائمة الحجوزات</h3>
-        <p class="muted" style="margin-top:-6px;">
-          ملاحظة: يتم حفظ الحجوزات حالياً على هذا المتصفح. لتشترك الأجهزة بين المرضى والطبيب، سنربطها لاحقاً بـ Firebase أو Supabase.
-        </p>
-        <div id="bookingsList"></div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const STORAGE_KEY = "mecheria_bookings_v2";
-
-    const doctors = [
-      { id: 1, name: "د. بن عودة", specialty: "طب عام", area: "وسط المدينة", hours: "08:30 - 16:00", icon: "🩺" },
-      { id: 2, name: "د. منصوري", specialty: "طب الأطفال", area: "حي 20 أوت", hours: "09:00 - 17:00", icon: "👶" },
-      { id: 3, name: "د. قاسمي", specialty: "أمراض القلب", area: "شارع أول نوفمبر", hours: "10:00 - 15:30", icon: "❤️" },
-      { id: 4, name: "د. رحماني", specialty: "طب الأسنان", area: "حي السلام", hours: "09:00 - 16:30", icon: "🦷" },
-      { id: 5, name: "د. بلعباس", specialty: "طب النساء والتوليد", area: "قرب المستشفى", hours: "08:30 - 15:00", icon: "🏥" }
-    ];
-
-    const searchInput = document.getElementById("searchInput");
-    const specialtyFilter = document.getElementById("specialtyFilter");
-    const doctorsList = document.getElementById("doctorsList");
-    const doctorsCount = document.getElementById("doctorsCount");
-    const doctorSelect = document.getElementById("doctorSelect");
-    const bookingForm = document.getElementById("bookingForm");
-    const statusMsg = document.getElementById("statusMsg");
-    const bookingsList = document.getElementById("bookingsList");
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function switchTab(tab) {
-      const isPatient = tab === "patient";
-      document.getElementById("patientView").classList.toggle("hidden", !isPatient);
-      document.getElementById("doctorView").classList.toggle("hidden", isPatient);
-      document.getElementById("tabPatient").classList.toggle("active", isPatient);
-      document.getElementById("tabDoctor").classList.toggle("active", !isPatient);
-      if (!isPatient) renderBookings();
-    }
-
-    function getBookings() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveBookings(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-
-    function renderDoctors() {
-      const q = searchInput.value.trim().toLowerCase();
-      const spec = specialtyFilter.value;
-      const filtered = doctors.filter(d => {
-        const matchSpec = spec === "all" || d.specialty === spec;
-        const matchQuery = !q || d.name.toLowerCase().includes(q) || d.specialty.toLowerCase().includes(q) || d.area.toLowerCase().includes(q);
-        return matchSpec && matchQuery;
-      });
-
-      doctorsCount.textContent = filtered.length;
-      if (!filtered.length) {
-        doctorsList.innerHTML = '<p class="muted">لا يوجد أطباء مطابقون لبحثك حالياً.</p>';
-      } else {
-        doctorsList.innerHTML = filtered.map(d => `
-          <div class="doctor-card">
-            <div class="doc-head">
-              <div class="doc-avatar">${escapeHtml(d.icon)}</div>
-              <div>
-                <p class="doc-name">${escapeHtml(d.name)}</p>
-                <div class="doc-spec">${escapeHtml(d.specialty)}</div>
-              </div>
-            </div>
-            <div class="doc-meta">
-              <span>📍 الحي: ${escapeHtml(d.area)}</span>
-              <span>🕒 الدوام: ${escapeHtml(d.hours)}</span>
-            </div>
-            <button type="button" class="btn btn-primary" onclick="chooseDoctor(${d.id})">احجز عند هذا الطبيب</button>
-          </div>
-        `).join("");
-      }
-
-      const prev = doctorSelect.value;
-      doctorSelect.innerHTML = doctors.map(d =>
-        `<option value="${d.id}">${escapeHtml(d.name)} — ${escapeHtml(d.specialty)} (${escapeHtml(d.area)})</option>`
-      ).join("");
-      if (prev) doctorSelect.value = prev;
-    }
-
-    function chooseDoctor(id) {
-      doctorSelect.value = id;
-      document.getElementById("bookingCard").scrollIntoView({ behavior: "smooth" });
-      document.getElementById("patientName").focus();
-    }
-
-    function statusLabel(status) {
-      if (status === "confirmed") return '<span class="badge badge-confirmed">مؤكد</span>';
-      if (status === "cancelled") return '<span class="badge badge-cancelled">ملغى</span>';
-      return '<span class="badge badge-pending">قيد الانتظار</span>';
-    }
-
-    function updateStatus(id, newStatus) {
-      const updated = getBookings().map(b => b.id === id ? { ...b, status: newStatus } : b);
-      saveBookings(updated);
-      renderBookings();
-    }
-
-    function deleteBooking(id) {
-      const updated = getBookings().filter(b => b.id !== id);
-      saveBookings(updated);
-      renderBookings();
-    }
-
-    function renderBookings() {
-      const all = getBookings();
-      const filter = document.getElementById("statusFilter").value;
-      document.getElementById("statTotal").textContent = all.length;
-      document.getElementById("statPending").textContent = all.filter(b => b.status === "pending").length;
-      document.getElementById("statConfirmed").textContent = all.filter(b => b.status === "confirmed").length;
-
-      const list = filter === "all" ? all : all.filter(b => b.status === filter);
-      if (!list.length) {
-        bookingsList.innerHTML = '<p class="muted">لا توجد حجوزات في هذا التصنيف بعد.</p>';
-        return;
-      }
-
-      bookingsList.innerHTML = list.map(b => `
-        <div class="booking-item">
-          <div class="booking-top">
-            <strong>${escapeHtml(b.patientName)}</strong>
-            ${statusLabel(b.status)}
-          </div>
-          <div class="muted">📞 ${escapeHtml(b.patientPhone)} &nbsp;|&nbsp; 👨‍⚕️ ${escapeHtml(b.doctorName)} (${escapeHtml(b.specialty)})</div>
-          <div class="muted">📅 ${escapeHtml(b.date)} &nbsp;|&nbsp; 🕒 ${escapeHtml(b.time)} ${b.notes ? "&nbsp;|&nbsp; 📝 " + escapeHtml(b.notes) : ""}</div>
-          <div class="actions">
-            <button type="button" class="btn btn-sm btn-ok" onclick="updateStatus(${Number(b.id)}, 'confirmed')">تأكيد</button>
-            <button type="button" class="btn btn-sm btn-warn" onclick="updateStatus(${Number(b.id)}, 'cancelled')">إلغاء</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteBooking(${Number(b.id)})">حذف</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    bookingForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const doc = doctors.find(d => d.id === Number(doctorSelect.value));
-      const newBooking = {
-        id: Date.now(),
-        doctorName: doc.name,
-        specialty: doc.specialty,
-        patientName: document.getElementById("patientName").value.trim(),
-        patientPhone: document.getElementById("patientPhone").value.trim(),
-        date: document.getElementById("appointmentDate").value,
-        time: document.getElementById("appointmentTime").value,
-        notes: document.getElementById("notes").value.trim(),
-        status: "pending"
-      };
-      const all = getBookings();
-      all.unshift(newBooking);
-      saveBookings(all);
-      bookingForm.reset();
-      document.getElementById("appointmentDate").valueAsDate = new Date();
-      statusMsg.textContent = "✅ تم تسجيل طلب حجزك بنجاح! يمكنك متابعته من لوحة الطبيب.";
-      statusMsg.classList.remove("hidden");
-      setTimeout(() => statusMsg.classList.add("hidden"), 5000);
-    });
-
-    searchInput.addEventListener("input", renderDoctors);
-    specialtyFilter.addEventListener("change", renderDoctors);
-    document.getElementById("appointmentDate").valueAsDate = new Date();
-    renderDoctors();
-    renderBookings();
-  </script>
-</body>
-</html>
+        
