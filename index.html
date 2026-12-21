@@ -325,4 +325,17 @@
       box.innerHTML = rows.map(b => `<div class="booking-item"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(b.patient_name)}</strong>${statusBadge(b.status)}</div><div class="meta">📞 ${esc(b.patient_phone)} | 📅 ${esc(b.appointment_date)} (${esc(b.appointment_time||"")})</div>${b.notes ? `<div class="meta">📝 ${esc(b.notes)}</div>` : ""}<div class="row-actions"><button class="ok" onclick="updateStatus(${b.id},'confirmed')">تأكيد</button><button class="warn" onclick="updateStatus(${b.id},'cancelled')">إلغاء</button><button class="danger" onclick="deleteBooking(${b.id})">حذف</button></div></div>`).join("");
     }
 
-    as
+    async function updateStatus(bookingId, status) {
+      try { await sbRpc("doctor_update_booking_status", { p_doctor_id:currentDoctorAuth.doctorId, p_pin_code:currentDoctorAuth.pin, p_booking_id:Number(bookingId), p_status:status }); showMsg("تم تحديث حالة الحجز"); await refreshDoctorBookings(); }
+      catch (err) { showMsg(err.message || "تعذر تحديث الحالة", true); }
+    }
+
+    async function deleteBooking(bookingId) {
+      try { await sbRpc("doctor_delete_booking", { p_doctor_id:currentDoctorAuth.doctorId, p_pin_code:currentDoctorAuth.pin, p_booking_id:Number(bookingId) }); showMsg("تم حذف الحجز"); await refreshDoctorBookings(); }
+      catch (err) { showMsg(err.message || "تعذر حذف الحجز", true); }
+    }
+
+    loadDoctors();
+  </script>
+</body>
+</html>
