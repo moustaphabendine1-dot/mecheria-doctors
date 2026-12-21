@@ -83,3 +83,221 @@
         </div>
         <div class="row-actions"><button onclick="loginDoctor()">دخول</button></div>
       </div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مواعيد أطباء المشرية — منصة الحجز الطبي</title>
+  <style>
+    :root { --primary:#0f766e; --primary-dark:#115e59; --primary-light:#ccfbf1; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7; --danger:#b91c1c; --danger-bg:#fee2e2; }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; margin:0; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%); color:#fff; padding:24px 16px; text-align:center; box-shadow:0 4px 14px rgba(15,118,110,.22); }
+    header h1 { margin:0; font-size:1.55rem; }
+    header p { margin:6px 0 0; color:var(--primary-light); font-size:.95rem; }
+    .tabs { display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+    .tab-btn { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.3); padding:9px 18px; border-radius:999px; font-size:.95rem; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:#fff; color:var(--primary-dark); border-color:#fff; }
+    .container { max-width:920px; margin:18px auto 40px; padding:0 14px; }
+    .hidden { display:none !important; }
+    .card { background:var(--card); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 10px rgba(15,23,42,.05); border:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .doctor-card { border:1px solid var(--border); border-radius:14px; padding:16px; background:#fff; display:flex; flex-direction:column; gap:8px; }
+    .doctor-card h3 { margin:0; font-size:1.1rem; }
+    .meta { color:var(--muted); font-size:.9rem; }
+    label { display:block; font-weight:600; margin-bottom:6px; font-size:.92rem; }
+    input,select,textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:.95rem; font-family:inherit; background:#fff; }
+    button { background:var(--primary); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-size:.95rem; font-weight:600; cursor:pointer; }
+    button.secondary { background:#e2e8f0; color:var(--text); }
+    button.ok { background:var(--ok); }
+    button.warn { background:var(--warn); }
+    button.danger { background:var(--danger); }
+    .row-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:.82rem; font-weight:700; }
+    .badge.pending { background:var(--warn-bg); color:var(--warn); }
+    .badge.confirmed { background:var(--ok-bg); color:var(--ok); }
+    .badge.cancelled { background:var(--danger-bg); color:var(--danger); }
+    .booking-item { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#f8fafc; }
+    .msg { padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; }
+    .msg.ok { background:var(--ok-bg); color:var(--ok); }
+    .msg.err { background:var(--danger-bg); color:var(--danger); }
+    .map-link { display:inline-block; color:var(--primary-dark); font-weight:600; text-decoration:none; font-size:.9rem; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal { background:#fff; border-radius:16px; padding:20px; width:100%; max-width:460px; box-shadow:0 20px 40px rgba(0,0,0,.2); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>مواعيد أطباء المشرية</h1>
+    <p>ابحث عن طبيبك واحجز موعدك بسهولة وسرعة — ولاية النعامة</p>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPatient" onclick="switchTab('patient')">واجهة المريض</button>
+      <button class="tab-btn" id="tabDoctor" onclick="switchTab('doctor')">لوحة الطبيب / الإدارة</button>
+    </div>
+  </header>
+  <main class="container">
+    <div id="globalMsg" class="msg hidden"></div>
+    <section id="patientView">
+      <div class="card">
+        <h2 style="margin-top:0">ابحث عن طبيب أو تخصص</h2>
+        <div class="grid">
+          <input id="searchInput" type="text" placeholder="ابحث باسم الطبيب، التخصص، أو الحي..." oninput="renderDoctors()" />
+          <select id="specialtyFilter" onchange="renderDoctors()"><option value="">كل التخصصات</option></select>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">الأطباء المتاحون (<span id="doctorsCount">0</span>)</h2>
+        <div id="doctorsList" class="grid"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">متابعة موعدي</h2>
+        <div class="grid">
+          <input id="trackPhone" type="tel" placeholder="أدخل رقم الهاتف الذي حجزت به..." />
+          <button onclick="trackBookings()">تحقق من حالة الموعد</button>
+        </div>
+        <div id="trackedResults" style="margin-top:14px"></div>
+      </div>
+    </section>
+    <section id="doctorView" class="hidden">
+      <div class="card" id="doctorLoginCard">
+        <h2 style="margin-top:0">دخول لوحة الطبيب 🔒</h2>
+        <div class="grid">
+          <div><label for="loginDoctorSelect">اختر الطبيب</label><select id="loginDoctorSelect"></select></div>
+          <div><label for="loginPin">رمز PIN الخاص بالطبيب</label><input id="loginPin" type="password" inputmode="numeric" placeholder="مثال: 1111" /></div>
+        </div>
+        <div class="row-actions"><button onclick="loginDoctor()">دخول</button></div>
+      </div>
+   <div class="card hidden" id="doctorPanelCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div><h2 style="margin:0" id="activeDoctorTitle">لوحة الطبيب</h2><div class="meta" id="activeDoctorMeta"></div></div>
+          <button class="secondary" onclick="logoutDoctor()">تسجيل الخروج</button>
+        </div>
+        <div id="doctorBookingsList" style="margin-top:16px"></div>
+      </div>
+    </section>
+  </main>
+  <div id="bookingModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin-top:0">حجز موعد</h3>
+      <form onsubmit="submitBooking(event)">
+        <div style="margin-bottom:10px"><label for="patientName">الاسم الكامل</label><input id="patientName" required placeholder="مثال: محمد بن علي" /></div>
+        <div style="margin-bottom:10px"><label for="patientPhone">رقم الهاتف</label><input id="patientPhone" type="tel" required placeholder="مثال: 0661000000" /></div>
+        <div class="grid" style="margin-bottom:10px">
+          <div><label for="appointmentDate">تاريخ الموعد</label><input id="appointmentDate" type="date" required /></div>
+          <div><label for="appointmentTime">الفترة</label><select id="appointmentTime" required><option value="صباحاً">صباحاً</option><option value="مساءً">مساءً</option></select></div>
+        </div>
+        <div style="margin-bottom:12px"><label for="bookingNotes">ملاحظات (اختياري)</label><textarea id="bookingNotes" rows="2" placeholder="أعراض أو ملاحظات مختصرة"></textarea></div>
+        <div class="row-actions"><button type="submit">تأكيد الحجز</button><button type="button" class="secondary" onclick="closeBookingModal()">إلغاء</button></div>
+      </form>
+    </div>
+  </div>
+  <script>
+    const SUPABASE_URL = "https://xxtulspkikkbonfvtuei.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_smQPeBLdpYnU-2a5XjqHdg_UkqDAkRM";
+    let doctors = [], selectedDoctorId = null, currentDoctorAuth = null;
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    function showMsg(text, isError = false) {
+      const el = document.getElementById("globalMsg");
+      el.textContent = text; el.className = "msg " + (isError ? "err" : "ok"); el.classList.remove("hidden");
+      clearTimeout(showMsg._t); showMsg._t = setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+    async function sbRpc(fnName, params = {}) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+        method:"POST", headers:{ apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`, "Content-Type":"application/json" },
+        body:JSON.stringify(params)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && (data.message || data.error)) || `خطأ (${res.status})`);
+      return data;
+    }
+    async function sbSelectDoctors() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/doctors_public?select=*&order=id.asc`, {
+        headers:{ apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}` }
+      });
+      if (!res.ok) throw new Error("تعذر جلب قائمة الأطباء");
+      return await res.json();
+    }
+    function switchTab(tab) {
+      const isPatient = tab === "patient";
+      document.getElementById("patientView").classList.toggle("hidden", !isPatient);
+      document.getElementById("doctorView").classList.toggle("hidden", isPatient);
+      document.getElementById("tabPatient").classList.toggle("active", isPatient);
+      document.getElementById("tabDoctor").classList.toggle("active", !isPatient);
+    }
+    async function loadDoctors() {
+      try {
+        doctors = await sbSelectDoctors();
+        const sel = document.getElementById("specialtyFilter"), cur = sel.value;
+        const specs = [...new Set(doctors.map(d => d.specialty).filter(Boolean))];
+        sel.innerHTML = `<option value="">كل التخصصات</option>` + specs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+        sel.value = cur;
+        document.getElementById("loginDoctorSelect").innerHTML = doctors.map(d => `<option value="${d.id}">${esc(d.name)} — ${esc(d.specialty)}</option>`).join("");
+        renderDoctors();
+      } catch (e) { showMsg(e.message || "تعذر الاتصال بقاعدة البيانات", true); }
+    }
+    function renderDoctors() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const spec = document.getElementById("specialtyFilter").value;
+      const list = doctors.filter(d => (!spec || d.specialty === spec) && (!q || [d.name,d.specialty,d.neighborhood].some(x => (x||"").toLowerCase().includes(q))));
+      document.getElementById("doctorsCount").textContent = list.length;
+      const box = document.getElementById("doctorsList");
+      if (!list.length) { box.innerHTML = `<div class="meta">لا توجد نتائج مطابقة.</div>`; return; }
+      box.innerHTML = list.map(d => {
+        const qMap = encodeURIComponent(`${d.name} ${d.neighborhood||""} المشيرية النعامة`);
+        return `<div class="doctor-card"><h3>${esc(d.name)}</h3><div class="meta">${esc(d.specialty||"")}</div><div class="meta">📍 الحي: ${esc(d.neighborhood||"وسط المدينة")}</div><div class="meta">🕒 الدوام: ${esc(d.working_hours||"08:30 - 16:00")}</div><a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${qMap}">🗺️ موقع العيادة على Google Maps</a><button onclick="openBookingModal(${d.id})">احجز عند هذا الطبيب</button></div>`;
+      }).join("");
+    }
+    function openBookingModal(id) { selectedDoctorId = id; const doc = doctors.find(d => d.id === id); document.getElementById("modalTitle").textContent = `حجز موعد — ${doc ? doc.name : ""}`; document.getElementById("appointmentDate").value = new Date().toISOString().slice(0,10); document.getElementById("bookingModal").classList.remove("hidden"); }
+    function closeBookingModal() { document.getElementById("bookingModal").classList.add("hidden"); }
+    async function submitBooking(e) {
+      e.preventDefault();
+      try {
+        const phone = document.getElementById("patientPhone").value.trim();
+        await sbRpc("create_booking", { p_doctor_id:Number(selectedDoctorId), p_patient_name:document.getElementById("patientName").value.trim(), p_patient_phone:phone, p_appointment_date:document.getElementById("appointmentDate").value, p_appointment_time:document.getElementById("appointmentTime").value, p_notes:document.getElementById("bookingNotes").value.trim() });
+        closeBookingModal(); e.target.reset(); showMsg("تم إرسال طلب الحجز بنجاح!"); document.getElementById("trackPhone").value = phone; trackBookings();
+      } catch (err) { showMsg(err.message || "تعذر إتمام الحجز", true); }
+    }
+    const statusBadge = st => st==="confirmed" ? `<span class="badge confirmed">مؤكد</span>` : st==="cancelled" ? `<span class="badge cancelled">ملغى</span>` : `<span class="badge pending">قيد الانتظار</span>`;
+    async function trackBookings() {
+      const phone = (document.getElementById("trackPhone").value || "").trim(), box = document.getElementById("trackedResults");
+      if (!phone) { box.innerHTML = `<div class="meta">يرجى إدخال رقم الهاتف.</div>`; return; }
+      try {
+        const rows = await sbRpc("track_my_bookings", { p_patient_phone:phone });
+        if (!Array.isArray(rows) || !rows.length) { box.innerHTML = `<div class="meta">لا توجد حجوزات مسجلة بهذا الرقم.</div>`; return; }
+        box.innerHTML = rows.map(r => `<div class="booking-item"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(r.doctor_name||"طبيب")}</strong>${statusBadge(r.status)}</div><div class="meta">📅 ${esc(r.appointment_date)} — ${esc(r.appointment_time||"")}</div><div class="meta">👥 عدد المؤكدين قبلك: <strong>${r.queue_ahead ?? 0}</strong></div></div>`).join("");
+      } catch (err) { showMsg(err.message || "تعذر تتبع الموعد", true); }
+    }
+    async function loginDoctor() {
+      const doctorId = Number(document.getElementById("loginDoctorSelect").value), pin = document.getElementById("loginPin").value.trim();
+      if (!pin) { showMsg("أدخل رمز PIN", true); return; }
+      try {
+        const rows = await sbRpc("doctor_get_bookings", { p_doctor_id:doctorId, p_pin_code:pin });
+        currentDoctorAuth = { doctorId, pin };
+        const doc = doctors.find(d => d.id === doctorId);
+        document.getElementById("activeDoctorTitle").textContent = doc ? doc.name : "لوحة الطبيب";
+        document.getElementById("activeDoctorMeta").textContent = doc ? `${doc.specialty} — ${doc.neighborhood||""}` : "";
+        document.getElementById("doctorLoginCard").classList.add("hidden");
+        document.getElementById("doctorPanelCard").classList.remove("hidden");
+        renderDoctorBookings(rows || []);
+      } catch (err) { showMsg("رمز PIN غير صحيح أو تعذر الدخول", true); }
+    }
+    function logoutDoctor() { currentDoctorAuth = null; document.getElementById("loginPin").value = ""; document.getElementById("doctorPanelCard").classList.add("hidden"); document.getElementById("doctorLoginCard").classList.remove("hidden"); }
+    async function refreshDoctorBookings() { if (!currentDoctorAuth) return; const rows = await sbRpc("doctor_get_bookings", { p_doctor_id:currentDoctorAuth.doctorId, p_pin_code:currentDoctorAuth.pin }); renderDoctorBookings(rows || []); }
+    function renderDoctorBookings(rows) {
+      const box = document.getElementById("doctorBookingsList");
+      if (!rows.length) { box.innerHTML = `<div class="meta">لا توجد حجوزات حالياً.</div>`; return; }
+      box.innerHTML = rows.map(b => `<div class="booking-item"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${esc(b.patient_name)}</strong>${statusBadge(b.status)}</div><div class="meta">📞 ${esc(b.patient_phone)} | 📅 ${esc(b.appointment_date)} (${esc(b.appointment_time||"")})</div>${b.notes ? `<div class="meta">📝 ${esc(b.notes)}</div>` : ""}<div class="row-actions"><button class="ok" onclick="updateStatus(${b.id},'confirmed')">تأكيد</button><button class="warn" onclick="updateStatus(${b.id},'cancelled')">إلغاء</button><button class="danger" onclick="deleteBooking(${b.id})">حذف</button></div></div>`).join("");
+    }
+    async function updateStatus(bookingId, status) {
+      try { await sbRpc("doctor_update_booking_status", { p_doctor_id:currentDoctorAuth.doctorId, p_pin_code:currentDoctorAuth.pin, p_booking_id:Number(bookingId), p_status:status }); showMsg("تم تحديث حالة الحجز"); await refreshDoctorBookings(); }
+      catch (err) { showMsg(err.message || "تعذر تحديث الحالة", true); }
+    }
+    async function deleteBooking(bookingId) {
+      try { await sbRpc("doctor_delete_booking", { p_doctor_id:currentDoctorAuth.doctorId, p_pin_code:currentDoctorAuth.pin, p_booking_id:Number(bookingId) }); showMsg("تم حذف الحجز"); await refreshDoctorBookings(); }
+      catch (err) { showMsg(err.message || "تعذر حذف الحجز", true); }
+    }
+    loadDoctors();
+  </script>
+</body>
+</html>
