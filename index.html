@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مواعيد أطباء المشربة</title>
+  <title>مواعيد أطباء المشرية</title>
   <style>
     :root {
       --bg: #f4f7f6;
@@ -49,6 +49,7 @@
     button:hover { background: var(--primary-dark); }
     button.secondary { background: #fff; color: var(--primary-dark); border: 1px solid #cbd5e1; }
     button.ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     main { max-width: 960px; margin: 20px auto; padding: 0 14px 48px; }
     .card {
       background: var(--card);
@@ -72,27 +73,52 @@
     .badge.ok { background: #dcfce7; color: var(--ok); }
     .badge.vac { background: #fee2e2; color: var(--danger); }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .tel-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+      background: #fff;
+    }
     .hidden { display: none !important; }
     .msg { padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-weight: 600; }
     .msg.ok { background: #dcfce7; color: var(--ok); }
     .msg.err { background: #fee2e2; color: var(--danger); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    .queue-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #f8fafc;
     }
-    .modal { background: #fff; border-radius: 14px; max-width: 460px; width: 100%; padding: 18px; }
-    .group-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #f8fafc; }
-    .queue-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
-    a.tel-link {
-      display: inline-flex; align-items: center; text-decoration: none;
-      background: #f1f5f9; color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 10px; font-weight: 600;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>مواعيد أطباء المشربة</h1>
+    <h1>مواعيد أطباء المشرية</h1>
     <p>ابحث عن طبيبك واحجز موعدك بسهولة وسرعة — ولاية النعامة</p>
     <div class="nav-btns">
       <button class="ghost" onclick="switchView('patient')">واجهة المريض</button>
@@ -103,11 +129,12 @@
   <main>
     <div id="globalMsg" class="msg hidden"></div>
 
+    <!-- واجهة المريض -->
     <section id="patientView">
       <div class="card">
         <h2 style="margin-top:0">ابحث عن طبيب أو تخصص</h2>
         <div class="grid">
-          <input id="searchInput" type="search" placeholder="ابحث باسم الطبيب، التخصص، أو الحي..." oninput="renderDoctors()" />
+          <input id="searchInput" type="text" placeholder="ابحث باسم الطبيب، التخصص، أو الحي..." oninput="renderDoctors()" />
           <select id="specialtyFilter" onchange="renderDoctors()">
             <option value="">كل التخصصات</option>
           </select>
@@ -115,34 +142,35 @@
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
           <h2 id="doctorsHeading" style="margin:0">الأطباء المتاحون (0)</h2>
           <button class="secondary" onclick="loadDoctors()">تحديث القائمة</button>
         </div>
-        <div id="doctorsList" class="doctors-grid" style="margin-top:14px"></div>
+        <div id="doctorsList" class="doctors-grid"></div>
       </div>
 
       <div class="card">
         <h2 style="margin-top:0">متابعة موعدي</h2>
-        <div class="grid">
+        <div class="grid" style="grid-template-columns: 1fr auto;">
           <input id="trackPhone" type="tel" placeholder="أدخل رقم الهاتف الذي حجزت به..." />
           <button onclick="trackBookings()">تحقق من حالة الموعد</button>
         </div>
-        <div id="trackedResults" style="margin-top:14px"></div>
+        <div id="trackedResults" style="margin-top:12px;"></div>
       </div>
     </section>
 
+    <!-- لوحة الطبيب -->
     <section id="doctorView" class="hidden">
-      <div class="card" id="doctorLoginCard">
-        <h2 style="margin-top:0">دخول لوحة الطبيب</h2>
+      <div id="doctorLoginCard" class="card">
+        <h2 style="margin-top:0">دخول الطبيب</h2>
         <div class="grid">
           <div>
-            <label for="loginDoctorSelect">اختر الطبيب</label>
-            <select id="loginDoctorSelect" style="width:100%;margin-top:6px"></select>
+            <label for="loginDoctorSelect">الطبيب</label>
+            <select id="loginDoctorSelect" style="width:100%;margin-top:4px;"></select>
           </div>
           <div>
-            <label for="loginPin">رمز PIN الخاص بالطبيب</label>
-            <input id="loginPin" type="password" inputmode="numeric" style="width:100%;margin-top:6px" />
+            <label for="loginPin">رمز PIN</label>
+            <input id="loginPin" type="password" placeholder="أدخل رمز PIN" style="width:100%;margin-top:4px;" />
           </div>
         </div>
         <div class="row-actions">
@@ -150,38 +178,45 @@
         </div>
       </div>
 
-      <div class="card hidden" id="doctorPanelCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div id="doctorPanelCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             <h2 id="activeDoctorTitle" style="margin:0">لوحة الطبيب</h2>
             <div id="activeDoctorMeta" class="meta"></div>
           </div>
-          <button class="secondary" onclick="logoutDoctor()">تسجيل الخروج</button>
+          <div class="row-actions" style="margin-top:0;">
+            <button class="secondary" onclick="loadDoctorBookings()">تحديث الحجوزات</button>
+            <button class="secondary" onclick="logoutDoctor()">خروج</button>
+          </div>
         </div>
 
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
 
-        <h3 style="margin:0 0 10px">حالة العيادة (نشطة / في عطلة)</h3>
-        <div class="grid" style="margin-bottom:10px">
+        <h3 style="margin-top:0">حالة العيادة</h3>
+        <div class="grid">
           <div>
-            <label for="clinicStatusSelect">الحالة الحالية</label>
-            <select id="clinicStatusSelect" onchange="toggleVacationDates()" style="width:100%;margin-top:6px">
-              <option value="active">العيادة نشطة وتستقبل الحجوزات</option>
-              <option value="vacation">العيادة في عطلة</option>
+            <label for="clinicStatusSelect">الحالة</label>
+            <select id="clinicStatusSelect" style="width:100%;margin-top:4px;" onchange="toggleVacationDates()">
+              <option value="active">متاح للحجز</option>
+              <option value="vacation">في عطلة</option>
             </select>
           </div>
-          <div id="vacationDatesBox" class="grid hidden">
-            <div>
-              <label for="vacStart">من تاريخ</label>
-              <input id="vacStart" type="date" style="width:100%;margin-top:6px" />
-            </div>
-            <div>
-              <label for="vacEnd">إلى تاريخ</label>
-              <input id="vacEnd" type="date" style="width:100%;margin-top:6px" />
-            </div>
+        </div>
+
+        <div id="vacationDatesBox" class="grid hidden" style="margin-top:10px;">
+          <div>
+            <label for="vacStart">من تاريخ</label>
+            <input id="vacStart" type="date" style="width:100%;margin-top:4px;" />
+          </div>
+          <div>
+            <label for="vacEnd">إلى تاريخ</label>
+            <input id="vacEnd" type="date" style="width:100%;margin-top:4px;" />
           </div>
         </div>
-        <button onclick="saveClinicStatus()">حفظ حالة العيادة</button>
+
+        <div class="row-actions">
+          <button onclick="saveClinicStatus()">حفظ حالة العيادة</button>
+        </div>
 
         <h3 style="margin:20px 0 10px">قائمة الحجوزات (مرتبة حسب الأيام والدور)</h3>
         <div id="doctorBookingsList"></div>
@@ -189,6 +224,7 @@
     </section>
   </main>
 
+  <!-- نافذة الحجز -->
   <div id="bookingModal" class="modal-backdrop hidden">
     <div class="modal">
       <h3 id="modalTitle" style="margin-top:0">حجز موعد</h3>
@@ -216,264 +252,4 @@
         </div>
         <div style="margin-bottom:12px">
           <label for="bookingNotes">ملاحظات (اختياري)</label>
-          <textarea id="bookingNotes" rows="2" style="width:100%;margin-top:4px"></textarea>
-        </div>
-        <div class="row-actions">
-          <button type="submit">تأكيد الحجز</button>
-          <button type="button" class="secondary" onclick="closeBookingModal()">إلغاء</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://xxtulspkikkbonfvtuei.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_smQPeBLdpYnU-2a5XjqHdg_UkqDAkRM";
-
-    let doctors = [];
-    let selectedDoctorId = null;
-    let currentDoctorAuth = null;
-
-    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
-
-    function showMsg(text, isError = false) {
-      const el = document.getElementById("globalMsg");
-      el.textContent = text;
-      el.className = "msg " + (isError ? "err" : "ok");
-      el.classList.remove("hidden");
-      clearTimeout(showMsg._t);
-      showMsg._t = setTimeout(() => el.classList.add("hidden"), 6000);
-    }
-
-    function switchView(view) {
-      document.getElementById("patientView").classList.toggle("hidden", view !== "patient");
-      document.getElementById("doctorView").classList.toggle("hidden", view !== "doctor");
-    }
-
-    async function sbRpc(fnName, params = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
-        method: "POST",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(params)
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
-      }
-      return data;
-    }
-
-    async function loadDoctors() {
-      const listEl = document.getElementById("doctorsList");
-      const headingEl = document.getElementById("doctorsHeading");
-      try {
-        const url = `${SUPABASE_URL}/rest/v1/doctors_public?select=id,name,specialty,neighborhood,working_hours,phone,is_on_vacation,vacation_start,vacation_end&order=id.asc`;
-        const res = await fetch(url, {
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`
-          },
-          cache: "no-store"
-        });
-        const data = await res.json().catch(() => null);
-        if (!res.ok) {
-          throw new Error(data?.message || `HTTP ${res.status}`);
-        }
-        doctors = Array.isArray(data) ? data : [];
-        populateSpecialtyFilter();
-        populateDoctorSelect();
-        renderDoctors();
-      } catch (err) {
-        doctors = [];
-        headingEl.textContent = "الأطباء المتاحون (0)";
-        listEl.innerHTML = `<div class="msg err">تعذر تحميل الأطباء: ${esc(err.message)}</div>`;
-      }
-    }
-
-    function populateSpecialtyFilter() {
-      const sel = document.getElementById("specialtyFilter");
-      const prev = sel.value;
-      const specs = [...new Set(doctors.map(d => d.specialty).filter(Boolean))];
-      sel.innerHTML = `<option value="">كل التخصصات</option>` +
-        specs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-      sel.value = specs.includes(prev) ? prev : "";
-    }
-
-    function populateDoctorSelect() {
-      const sel = document.getElementById("loginDoctorSelect");
-      sel.innerHTML = doctors.map(d =>
-        `<option value="${esc(d.id)}">${esc(d.name)} — ${esc(d.specialty || "")}</option>`
-      ).join("");
-    }
-
-    function renderDoctors() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const spec = document.getElementById("specialtyFilter").value;
-      const filtered = doctors.filter(d => {
-        const matchesSpec = !spec || d.specialty === spec;
-        const hay = `${d.name || ""} ${d.specialty || ""} ${d.neighborhood || ""}`.toLowerCase();
-        return matchesSpec && (!q || hay.includes(q));
-      });
-
-      document.getElementById("doctorsHeading").textContent = `الأطباء المتاحون (${filtered.length})`;
-      const container = document.getElementById("doctorsList");
-      if (!filtered.length) {
-        container.innerHTML = `<p class="meta">لا توجد نتائج مطابقة حالياً.</p>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(d => {
-        const vac = Boolean(d.is_on_vacation);
-        const vacText = vac
-          ? `في عطلة${d.vacation_start || d.vacation_end ? ` (${esc(d.vacation_start || "")} → ${esc(d.vacation_end || "")})` : ""}`
-          : "متاح للحجز";
-        const phoneHref = d.phone ? `tel:${esc(d.phone.replace(/\s+/g, ""))}` : null;
-        return `
-          <div class="card" style="margin:0">
-            <span class="badge ${vac ? "vac" : "ok"}">${vacText}</span>
-            <h3 style="margin:0 0 4px">${esc(d.name)}</h3>
-            <div class="meta">التخصص: ${esc(d.specialty || "—")}</div>
-            <div class="meta">الحي: ${esc(d.neighborhood || "—")}</div>
-            <div class="meta">أوقات العمل: ${esc(d.working_hours || "—")}</div>
-            <div class="row-actions">
-              <button ${vac ? "disabled" : ""} onclick="openBookingModal(${Number(d.id)})">
-                ${vac ? "غير متاح (عطلة)" : "حجز موعد"}
-              </button>
-              ${phoneHref ? `<a class="tel-link" href="${phoneHref}">اتصال: ${esc(d.phone)}</a>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openBookingModal(doctorId) {
-      selectedDoctorId = doctorId;
-      const doc = doctors.find(d => Number(d.id) === Number(doctorId));
-      document.getElementById("modalTitle").textContent = `حجز موعد — ${doc ? doc.name : ""}`;
-      document.getElementById("appointmentDate").valueAsDate = new Date();
-      document.getElementById("bookingModal").classList.remove("hidden");
-    }
-
-    function closeBookingModal() {
-      document.getElementById("bookingModal").classList.add("hidden");
-    }
-
-    async function submitBooking(e) {
-      e.preventDefault();
-      try {
-        const payload = {
-          p_doctor_id: Number(selectedDoctorId),
-          p_patient_name: document.getElementById("patientName").value.trim(),
-          p_patient_phone: document.getElementById("patientPhone").value.trim(),
-          p_appointment_date: document.getElementById("appointmentDate").value,
-          p_appointment_time: document.getElementById("appointmentTime").value,
-          p_notes: document.getElementById("bookingNotes").value.trim() || null
-        };
-        const res = await sbRpc("create_booking", payload);
-        closeBookingModal();
-        e.target.reset();
-        const queueNum = res?.queue_number ?? res?.id ?? "";
-        showMsg(`تم تأكيد الحجز بنجاح${queueNum ? ` — رقم الدور: #${queueNum}` : ""}.`);
-      } catch (err) {
-        showMsg(`تعذر إتمام الحجز: ${err.message}`, true);
-      }
-    }
-
-    async function trackBookings() {
-      const phone = document.getElementById("trackPhone").value.trim();
-      const box = document.getElementById("trackedResults");
-      if (!phone) return showMsg("أدخل رقم الهاتف أولاً.", true);
-      try {
-        const rows = await sbRpc("get_bookings_by_phone", { p_phone: phone });
-        if (!Array.isArray(rows) || !rows.length) {
-          box.innerHTML = `<p class="meta">لا توجد حجوزات مسجلة بهذا الرقم.</p>`;
-          return;
-        }
-        box.innerHTML = rows.map((r, i) => `
-          <div class="queue-item">
-            <strong>#${esc(r.queue_number ?? i + 1)}</strong> — ${esc(r.doctor_name || "")}
-            <div class="meta">التاريخ: ${esc(r.appointment_date)} | الفترة: ${esc(r.appointment_time)} | الحالة: ${esc(r.status || "مؤكد")}</div>
-          </div>
-        `).join("");
-      } catch (err) {
-        showMsg(`تعذر متابعة الموعد: ${err.message}`, true);
-      }
-    }
-
-    async function loginDoctor() {
-      const doctorId = Number(document.getElementById("loginDoctorSelect").value);
-      const pin = document.getElementById("loginPin").value.trim();
-      if (!doctorId || !pin) return showMsg("اختر الطبيب وأدخل رمز PIN.", true);
-      try {
-        const ok = await sbRpc("doctor_login", { p_doctor_id: doctorId, p_pin: pin });
-        if (!ok) throw new Error("رمز PIN غير صحيح");
-        currentDoctorAuth = { doctorId, pin };
-        const doc = doctors.find(d => Number(d.id) === doctorId);
-        document.getElementById("activeDoctorTitle").textContent = `لوحة ${doc ? doc.name : "الطبيب"}`;
-        document.getElementById("activeDoctorMeta").textContent = doc ? `${doc.specialty || ""} — ${doc.neighborhood || ""}` : "";
-        document.getElementById("clinicStatusSelect").value = doc?.is_on_vacation ? "vacation" : "active";
-        document.getElementById("vacStart").value = doc?.vacation_start || "";
-        document.getElementById("vacEnd").value = doc?.vacation_end || "";
-        toggleVacationDates();
-        document.getElementById("doctorLoginCard").classList.add("hidden");
-        document.getElementById("doctorPanelCard").classList.remove("hidden");
-        await loadDoctorBookings();
-      } catch (err) {
-        showMsg(`فشل الدخول: ${err.message}`, true);
-      }
-    }
-
-    function logoutDoctor() {
-      currentDoctorAuth = null;
-      document.getElementById("loginPin").value = "";
-      document.getElementById("doctorPanelCard").classList.add("hidden");
-      document.getElementById("doctorLoginCard").classList.remove("hidden");
-    }
-
-    function toggleVacationDates() {
-      const isVac = document.getElementById("clinicStatusSelect").value === "vacation";
-      document.getElementById("vacationDatesBox").classList.toggle("hidden", !isVac);
-    }
-
-    async function saveClinicStatus() {
-      if (!currentDoctorAuth) return;
-      const isVac = document.getElementById("clinicStatusSelect").value === "vacation";
-      const vacStart = isVac ? (document.getElementById("vacStart").value || null) : null;
-      const vacEnd = isVac ? (document.getElementById("vacEnd").value || null) : null;
-      try {
-        await sbRpc("doctor_update_vacation", {
-          p_doctor_id: currentDoctorAuth.doctorId,
-          p_pin: currentDoctorAuth.pin,
-          p_is_on_vacation: isVac,
-          p_vacation_start: vacStart,
-          p_vacation_end: vacEnd
-        });
-        showMsg("تم تحديث حالة العيادة بنجاح.");
-        await loadDoctors();
-      } catch (err) {
-        showMsg(`تعذر حفظ الحالة: ${err.message}`, true);
-      }
-    }
-
-    async function loadDoctorBookings() {
-      if (!currentDoctorAuth) return;
-      const listEl = document.getElementById("doctorBookingsList");
-      try {
-        const rows = await sbRpc("doctor_get_bookings", {
-          p_doctor_id: currentDoctorAuth.doctorId,
-          p_pin: currentDoctorAuth.pin
-        });
-        if (!Array.isArray(rows) || !rows.length) {
-          listEl.innerHTML = `<p class="meta">لا توجد حجوزات حالياً.</p>`;
-          return;
-        }
-        const groups = new Map();
-        for (const r of rows) {
-          const key = `${r.appointment_date || ""} | ${r.appointment_time || ""}`;
-          if (
+          
