@@ -5,158 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مواعيد أطباء المشرية — منصة الحجز الطبي</title>
   <style>
-    :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-light: #ccfbf1;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
-      color: #fff;
-      padding: 24px 16px;
-      text-align: center;
-      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.22);
-    }
-    header h1 { margin: 0; font-size: 1.55rem; }
-    header p { margin: 6px 0 0; color: var(--primary-light); font-size: 0.95rem; }
-    .tabs {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: #fff;
-      color: var(--primary-dark);
-      border-color: #fff;
-    }
-    .container { max-width: 920px; margin: 18px auto 40px; padding: 0 14px; }
-    .hidden { display: none !important; }
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      border: 1px solid var(--border);
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .doctor-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .doctor-card h3 { margin: 0; font-size: 1.1rem; }
-    .meta { color: var(--muted); font-size: 0.9rem; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      background: #fff;
-    }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary { background: #e2e8f0; color: var(--text); }
-    button.ok { background: var(--ok); }
-    button.warn { background: var(--warn); }
-    button.danger { background: var(--danger); }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    .badge.pending { background: var(--warn-bg); color: var(--warn); }
-    .badge.confirmed { background: var(--ok-bg); color: var(--ok); }
-    .badge.cancelled { background: var(--danger-bg); color: var(--danger); }
-    .booking-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .msg {
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      font-weight: 600;
-    }
-    .msg.ok { background: var(--ok-bg); color: var(--ok); }
-    .msg.err { background: var(--danger-bg); color: var(--danger); }
-    .map-link {
-      display: inline-block;
-      color: var(--primary-dark);
-      font-weight: 600;
-      text-decoration: none;
-      font-size: 0.9rem;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal {
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 460px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-    }
+    :root { --primary:#0f766e; --primary-dark:#115e59; --primary-light:#ccfbf1; --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7; --danger:#b91c1c; --danger-bg:#fee2e2; }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; margin:0; background:var(--bg); color:var(--text); line-height:1.5; }
+    header { background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%); color:#fff; padding:24px 16px; text-align:center; box-shadow:0 4px 14px rgba(15,118,110,.22); }
+    header h1 { margin:0; font-size:1.55rem; }
+    header p { margin:6px 0 0; color:var(--primary-light); font-size:.95rem; }
+    .tabs { display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+    .tab-btn { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.3); padding:9px 18px; border-radius:999px; font-size:.95rem; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:#fff; color:var(--primary-dark); border-color:#fff; }
+    .container { max-width:920px; margin:18px auto 40px; padding:0 14px; }
+    .hidden { display:none !important; }
+    .card { background:var(--card); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 10px rgba(15,23,42,.05); border:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .doctor-card { border:1px solid var(--border); border-radius:14px; padding:16px; background:#fff; display:flex; flex-direction:column; gap:8px; }
+    .doctor-card h3 { margin:0; font-size:1.1rem; }
+    .meta { color:var(--muted); font-size:.9rem; }
+    label { display:block; font-weight:600; margin-bottom:6px; font-size:.92rem; }
+    input,select,textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:.95rem; font-family:inherit; background:#fff; }
+    button { background:var(--primary); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-size:.95rem; font-weight:600; cursor:pointer; }
+    button.secondary { background:#e2e8f0; color:var(--text); }
+    button.ok { background:var(--ok); }
+    button.warn { background:var(--warn); }
+    button.danger { background:var(--danger); }
+    .row-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:.82rem; font-weight:700; }
+    .badge.pending { background:var(--warn-bg); color:var(--warn); }
+    .badge.confirmed { background:var(--ok-bg); color:var(--ok); }
+    .badge.cancelled { background:var(--danger-bg); color:var(--danger); }
+    .booking-item { border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#f8fafc; }
+    .msg { padding:10px 14px; border-radius:10px; margin-bottom:12px; font-weight:600; }
+    .msg.ok { background:var(--ok-bg); color:var(--ok); }
+    .msg.err { background:var(--danger-bg); color:var(--danger); }
+    .map-link { display:inline-block; color:var(--primary-dark); font-weight:600; text-decoration:none; font-size:.9rem; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal { background:#fff; border-radius:16px; padding:20px; width:100%; max-width:460px; box-shadow:0 20px 40px rgba(0,0,0,.2); }
   </style>
 </head>
 <body>
@@ -168,26 +51,20 @@
       <button class="tab-btn" id="tabDoctor" onclick="switchTab('doctor')">لوحة الطبيب / الإدارة</button>
     </div>
   </header>
-
   <main class="container">
     <div id="globalMsg" class="msg hidden"></div>
-
     <section id="patientView">
       <div class="card">
         <h2 style="margin-top:0">ابحث عن طبيب أو تخصص</h2>
         <div class="grid">
           <input id="searchInput" type="text" placeholder="ابحث باسم الطبيب، التخصص، أو الحي..." oninput="renderDoctors()" />
-          <select id="specialtyFilter" onchange="renderDoctors()">
-            <option value="">كل التخصصات</option>
-          </select>
+          <select id="specialtyFilter" onchange="renderDoctors()"><option value="">كل التخصصات</option></select>
         </div>
       </div>
-
       <div class="card">
         <h2 style="margin-top:0">الأطباء المتاحون (<span id="doctorsCount">0</span>)</h2>
         <div id="doctorsList" class="grid"></div>
       </div>
-
       <div class="card">
         <h2 style="margin-top:0">متابعة موعدي</h2>
         <div class="grid">
@@ -197,17 +74,12 @@
         <div id="trackedResults" style="margin-top:14px"></div>
       </div>
     </section>
-
     <section id="doctorView" class="hidden">
       <div class="card" id="doctorLoginCard">
         <h2 style="margin-top:0">دخول لوحة الطبيب 🔒</h2>
         <div class="grid">
-          <div>
-            <label for="loginDoctorSelect">اختر الطبيب</label>
-            <select id="loginDoctorSelect"></select>
-          </div>
-          <div>
-            <label for="loginPin">رمز PIN الخاص بالطبيب</label>
-            <input id="loginPin" type="password" inputmode="numeric" placeholder="مثال: 1111" />
-          </div>
-        
+          <div><label for="loginDoctorSelect">اختر الطبيب</label><select id="loginDoctorSelect"></select></div>
+          <div><label for="loginPin">رمز PIN الخاص بالطبيب</label><input id="loginPin" type="password" inputmode="numeric" placeholder="مثال: 1111" /></div>
+        </div>
+        <div class="row-actions"><button onclick="loginDoctor()">دخول</button></div>
+      </div>
