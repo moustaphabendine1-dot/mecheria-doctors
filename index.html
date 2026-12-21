@@ -219,6 +219,7 @@
           <div class="meta">${esc(d.specialty||"")}</div>
           <div class="meta">📍 الحي: ${esc(d.neighborhood||"وسط المدينة")}</div>
           <div class="meta">🕒 الدوام: ${esc(d.working_hours||"08:30 - 16:00")}</div>
+          ${d.phone ? `<div class="meta">📞 الهاتف: <a class="map-link" href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div>` : ""
           ${vacText}
           <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${qMap}">🗺️ موقع العيادة على Google Maps</a>
           <button ${onVac ? "disabled" : ""} onclick="openBookingModal(${d.id})">${onVac ? "الحجز متوقف (في عطلة)" : "احجز عند هذا الطبيب"}</button>
